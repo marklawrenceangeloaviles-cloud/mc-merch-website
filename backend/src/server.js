@@ -149,7 +149,12 @@ app.post('/api/auth/register', async (req, res) => {
     const passwordHash = await hashPassword(password, salt);
     const [result] = await pool.execute('INSERT INTO customers (full_name, email, password_salt, password_hash) VALUES (?, ?, ?, ?)', [name, email, salt, passwordHash]);
     const user = await startCustomerSession({ id: result.insertId, full_name: name, email }, res);
-    res.status(201).json({ user });
+    const emailNotification = await sendStoreEmail(
+      email,
+      'Welcome to MC Merch!',
+      `Hi ${name},\n\nWelcome to MC Merch! Your account is ready. You can now sign in to view your account and orders.\n\nExplore the store: ${frontendUrl}\n\nThank you,\nMC Merch`
+    );
+    res.status(201).json({ user, emailNotification });
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ message: 'An account with that email already exists.' });
     console.error('Customer registration failed:', error.message);
