@@ -1,0 +1,143 @@
+@import url("https://fonts.cdnfonts.com/css/minecraft-4");
+@import "tailwindcss";
+@plugin "tailwindcss-motion";
+
+@theme {
+  /* Replaced 'forwards' with 'infinite' and increased duration to 5s to account for typing, pausing, and deleting */
+  --animate-typing: typing 5s steps(30, end) infinite, blink 0.75s step-end infinite;
+
+  @keyframes typing {
+    0% {
+      width: 0%;
+    }
+    40% {
+      width: 100%; /* Finishes typing at 40% (2 seconds) */
+    }
+    70% {
+      width: 100%; /* Stays visible and readable for 1.5 seconds */
+    }
+    90%, 100% {
+      width: 0;    /* Deletes back to 0% width and pauses briefly before restarting */
+    }
+  }
+
+  @keyframes blink {
+    from, to {
+      border-color: transparent;
+    }
+    50% {
+      border-color: currentColor;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-bg {
+    animation: none;
+  }
+}
+
+/* =================================
+   TOP CATEGORY SCROLL FADE OUT
+================================= */
+
+.topcategory-transition {
+  animation: topCategoryFade linear both;
+  animation-timeline: view();
+  animation-range: exit 0% exit 100%;
+}
+
+@keyframes topCategoryFade {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topcategory-transition {
+    animation: none;
+  }
+}
+
+/* Custom utility class for the Minecraft font */
+.font-minecraft {
+  font-family: "Minecraft", sans-serif;
+}
+
+/* GLOBAL RESET */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: Arial, sans-serif;
+  }
+  img {
+    max-width: 100%;
+    display: block;
+  }
+}
+
+/* ================================= 
+      MINECRAFT FONT COLLECTION 
+================================= */
+
+/* Font 2 - Minecraftia */
+@font-face {
+  font-family: "Minecraftia";
+  src: url("./assets/fonts/Minecraftia.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Font 3 - MineCrafter */
+@font-face {
+  font-family: "MineCrafter";
+  src: url("./assets/fonts/Minecrafter.Reg.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Font 4 - MineCrafter Alt */
+@font-face {
+  font-family: "MineCrafterAlt";
+  src: url("./assets/fonts/Minecrafter.Alt.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ================================= 
+          CUSTOM FONT CLASSES 
+================================= */
+.font-minecraftia {
+  font-family: "Minecraftia", sans-serif;
+}
+
+.font-mlacraft {
+  font-family: "MineCrafter", sans-serif;
+}
+
+.font-mlacraftAlt {
+  font-family: "MineCrafterAlt", sans-serif;
+}
+
+/* Hero Slider Spacing */
+.hero-slider .slick-list {
+  margin: -12px;
+  padding: 12px !important;
+}
