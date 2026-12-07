@@ -25,7 +25,7 @@ import Accessory3 from "../assets/Accessories/Accessories 3.png";
 import Accessory4 from "../assets/Accessories/Accessories 4.jpg";
 import Accessory5 from "../assets/Accessories/Accessories 5.jpg";
 
-export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:3000" : window.location.origin);
 const ProductContext = createContext({ products: [], loading: true, error: "" });
 const images = {
   "limited-1": Limited1, "limited-2": Limited2, "limited-3": Limited3, "limited-4": Limited4, "limited-5": Limited5,

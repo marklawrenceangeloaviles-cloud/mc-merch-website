@@ -42,6 +42,7 @@ async function sendStoreEmail(to, subject, text) {
   }
 }
 const productUploadsPath = path.join(__dirname, '..', 'uploads', 'products');
+const frontendBuildPath = path.join(__dirname, '..', '..', 'frontend', 'dist');
 const allowedImageTypes = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' };
 const builtInImageKeys = new Set([
   'limited-1', 'limited-2', 'limited-3', 'limited-4', 'limited-5',
@@ -649,6 +650,16 @@ app.patch('/api/admin/orders/:id/status', requireAdmin, async (req, res) => {
     res.status(500).json({ message: 'We could not update the order.' });
   }
 });
+
+if (fs.existsSync(frontendBuildPath)) {
+  app.use(express.static(frontendBuildPath, { dotfiles: 'deny', index: false }));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
+    res.sendFile(path.join(frontendBuildPath, 'index.html'), (error) => {
+      if (error) next(error);
+    });
+  });
+}
 
 const server = app.listen(port, () => {
   console.log(`MC Merch API listening on http://localhost:${port}`);

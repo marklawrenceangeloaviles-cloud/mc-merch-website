@@ -52,8 +52,28 @@ npm run dev
 
 Vite prints the local website address in the terminal, usually `http://localhost:5173`.
 
-## Deployment notes
+## Test deployment (Railway Free)
 
-GitHub stores the source code. A live store also needs a frontend host, a server for the Express API, and a hosted MySQL database. Set the production API URL in the frontend host and configure the backend environment variables in the backend host; never put database passwords, Gmail App Passwords, or the admin key in frontend variables or committed files.
+The app can run as one web service: Express serves both the API and the built React site from the same address. Add a MySQL service in the same Railway project. Railway's current Free plan includes $5 of monthly usage credit and does not require a card. Services sleep when idle and stop if the credit runs out; stay on Free and do not upgrade for this test.
 
-Uploaded product images are currently saved on the backend's local disk. A hosted backend needs persistent file storage or object storage if those uploads must survive redeploys.
+1. Push the latest `main` branch to GitHub, then create a Railway project from this private repository.
+2. Add a MySQL service to the same project. The app will connect over Railway's private network. For the one-time schema import from MySQL Workbench, temporarily enable Public Access (TCP Proxy) on the database; turn it off again after the import. The proxy uses a small amount of metered network egress.
+3. On the web service, leave the root directory as `/`, set build command to `npm run build`, and start command to `npm start`.
+4. Add these variables to the web service, using Railway's reference-variable picker for the MySQL service:
+
+   - `DB_HOST` = MySQL service `MYSQLHOST`
+   - `DB_PORT` = MySQL service `MYSQLPORT`
+   - `DB_USER` = MySQL service `MYSQLUSER`
+   - `DB_PASSWORD` = MySQL service `MYSQLPASSWORD`
+   - `DB_NAME` = `mc_merch`
+   - `FRONTEND_ORIGIN` = the web service's `https://<domain>` address
+   - `FRONTEND_URL` = the same `https://<domain>` address
+   - `ADMIN_API_KEY` = a long random value you generate locally
+
+   Keep secret values in Railway's Variables tab, never in GitHub or frontend variables. Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` there only if hosted password-reset and order emails are needed.
+5. If uploaded product images should survive redeploys, attach a persistent volume to the web service at `/app/backend/uploads`. The Free plan currently includes one 0.5 GB volume.
+6. Generate the web service's public domain. Use that domain as `FRONTEND_ORIGIN` and `FRONTEND_URL`, then redeploy.
+7. In MySQL Workbench, connect using the host, port, username, and password shown in the MySQL service's `MYSQL_PUBLIC_URL`. Create the `mc_merch` database and run the seven SQL scripts listed in **Prepare MySQL** above against it. Turn off Public Access when finished. Use only this empty test database; do not copy local customer or order records.
+8. Open `https://<domain>/api/health`. It should report `status: ok` and `database: connected`; then open `https://<domain>` to test the store.
+
+The free service may take a little time to wake after being idle. This is a test deployment: orders are saved as requests and COD is not a payment. Do not enter real customer or payment details. Uploaded images can be lost on redeploy without the volume above.
